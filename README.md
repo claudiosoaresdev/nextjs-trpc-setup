@@ -27,7 +27,7 @@ Ligar tRPC, TanStack Query, Better Auth e Prisma no Next 16 tem muitos detalhes 
 | Banco | `prisma` 7, `@prisma/client` 7, `@prisma/adapter-better-sqlite3` 7 | SQLite por padrão (`./dev.db`), client gerado em `src/generated/prisma`, seed idempotente de superadmin |
 | Formulários | `react-hook-form`, `@hookform/resolvers`, `zod` | Schemas com mensagens como chaves do next-intl, campo `TextField` com o `Field` do shadcn/ui |
 | UI base | shadcn/ui (`button`, `input`, `label`, `card`, `dropdown-menu`, `field`, `alert`) | Usada pelo campo de formulário |
-| Utilitários | `server-only`, `client-only`, `tsx`, `dotenv` | Fronteira servidor/cliente, seed e variáveis de ambiente |
+| Utilitários | `server-only`, `client-only`, `tsx`, `dotenv`, `clsx`, `tailwind-merge` | Fronteira servidor/cliente, seed, variáveis de ambiente e o `cn` local (no lugar do pacote `cn` que o shadcn instala) |
 
 ### Arquivos principais
 

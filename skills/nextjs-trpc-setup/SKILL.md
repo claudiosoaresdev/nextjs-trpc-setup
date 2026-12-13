@@ -4,7 +4,7 @@ description: Instala e configura a stack de app num projeto Next.js (App Router)
 license: MIT
 metadata:
   author: claudiosoaresdev
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # nextjs-trpc-setup
@@ -85,11 +85,21 @@ npx shadcn@latest init --defaults --yes
 npx shadcn@latest add button input label card dropdown-menu field alert --yes
 ```
 
+O `init` atual do shadcn instala o pacote npm `cn` e deixa `src/lib/utils.ts` reexportando `cn` dele, e os componentes importam `from "cn"` direto. Troque pelo `cn` local (clsx + tailwind-merge):
+
+```bash
+grep -rl 'from "cn"' src           # confira o que importa o pacote
+npm uninstall cn
+npm i clsx tailwind-merge
+```
+
+Reescreva `src/lib/utils.ts` com a versão de `references/03-providers-tema-i18n-url-estado.md` e troque `from "cn"` por `from "@/lib/utils"` em todos os arquivos listados (macOS: `grep -rl 'from "cn"' src | xargs sed -i '' 's|from "cn"|from "@/lib/utils"|'`; Linux: `sed -i` sem `''`). Depois, `grep -rn 'from "cn"' src` não deve achar nada.
+
 Regras de versão:
 
 - **Prisma 7 estável.** Não use a 8 enquanto for RC.
 - **TanStack Table v9** tem API nova. Confirme na documentação antes de escrever tabelas; na dúvida, fixe `@tanstack/react-table@^8`.
-- Não instale o pacote npm `cn`. O `cn` vem de `@/lib/utils` (clsx + tailwind-merge).
+- Não deixe o pacote npm `cn` no projeto. O `cn` vem de `@/lib/utils` (clsx + tailwind-merge), como explicado acima.
 
 Scripts do `package.json` (acrescente sem apagar as chaves existentes):
 

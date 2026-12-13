@@ -2,6 +2,7 @@
 
 ## Instalação
 
+- **`npx shadcn init`** (versões atuais) instala o pacote npm `cn` e faz `src/lib/utils.ts` e os componentes importarem dele. Troque pelo `cn` local logo depois do `add` (ver Passo 3 do `SKILL.md`).
 - **`npx shadcn add --all --overwrite`** sobrescreve `src/lib/utils.ts` (passa a re-exportar um `cn` de pacote externo) e pode trazer o pacote npm `cn`. Depois de rodar, restaure `src/lib/utils.ts` e troque os imports `from "cn"` por `from "@/lib/utils"`.
 - **`--all` traz componentes de chat e IA** (`bubble`, `message`, `trace`, `code-block`, `questionnaire`, `attachment`) e a dependência `shiki`. Só instale se for usar.
 - **TanStack Table v9** tem API nova (`useLegacyTable` / `FlexRender`). Confirme na documentação; na dúvida, fixe a v8.
@@ -39,6 +40,7 @@
 - Tailwind v4: elemento com `outline-none` precisa de `focus-visible:outline-solid`, senão `focus-visible:outline-*` nunca aparece.
 - Menus base-ui: `DropdownMenuLabel` fica dentro de `DropdownMenuGroup`; `DropdownMenuRadioItem` precisa de `closeOnClick`; use `menuitemradio` para escolha única (ex.: seletor de idioma ou de tema).
 - Nome acessível deve conter o texto visível (WCAG 2.5.3): prefira `<span className="sr-only">Rótulo: </span>{visível}` a `aria-label` em gatilhos que mostram texto.
+- O hook de sign-in usa `window.location.assign`, que dispara o aviso `@next/next/no-location-assign-relative-destination`. A carga completa é intencional: mantenha o `eslint-disable-next-line` com o motivo.
 - Arquivos gerados pelo shadcn podem disparar `react-hooks/set-state-in-effect`. Corrija com `useSyncExternalStore` ou, em código upstream, com `eslint-disable-next-line` e motivo.
 
 ## Node

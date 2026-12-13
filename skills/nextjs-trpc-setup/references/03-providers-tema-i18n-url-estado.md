@@ -120,13 +120,23 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  // opções que o create-next-app atual já gera: mantenha
   cacheComponents: true,
+  partialPrefetching: true,
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
 };
 
 export default withNextIntl(nextConfig);
 ```
 
-Preserve as opções que o projeto já tinha. Se o projeto não usa `cacheComponents`, não ligue a flag e remova o `instant` do layout.
+A única mudança é envolver o objeto com `withNextIntl`. Preserve todas as opções que o projeto já tinha, mesmo que sejam diferentes das acima. Se o projeto não usa `cacheComponents`, não ligue a flag e remova o `instant` do layout.
 
 ## `src/app/layout.tsx`
 
