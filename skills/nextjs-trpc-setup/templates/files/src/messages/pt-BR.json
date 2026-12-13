@@ -1,0 +1,40 @@
+{
+  "common": {
+    "appName": "App",
+    "theme": "Tema",
+    "language": "Idioma",
+    "light": "Claro",
+    "dark": "Escuro",
+    "system": "Sistema",
+    "loading": "Carregando…"
+  },
+  "auth": {
+    "signIn": "Entrar",
+    "signingIn": "Entrando…",
+    "signOut": "Sair",
+    "signInTitle": "Entrar na sua conta",
+    "signInDescription": "Use o seu e-mail e a sua senha.",
+    "fields": {
+      "name": "Nome",
+      "email": "E-mail",
+      "password": "Senha"
+    },
+    "errors": {
+      "invalidCredentials": "E-mail ou senha inválidos.",
+      "emailTaken": "Este e-mail já está em uso.",
+      "generic": "Algo deu errado. Tente de novo."
+    }
+  },
+  "home": {
+    "greeting": "Olá, {name}",
+    "role": "Seu papel: {role}"
+  },
+  "validation": {
+    "required": "Campo obrigatório.",
+    "emailInvalid": "E-mail inválido.",
+    "nameMin": "Use pelo menos 2 caracteres.",
+    "nameMax": "Use no máximo 60 caracteres.",
+    "passwordMin": "Use pelo menos 8 caracteres.",
+    "passwordWeak": "Use letras e números."
+  }
+}

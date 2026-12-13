@@ -1,0 +1,40 @@
+{
+  "common": {
+    "appName": "App",
+    "theme": "Theme",
+    "language": "Language",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "loading": "Loading…"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "signOut": "Sign out",
+    "signInTitle": "Sign in to your account",
+    "signInDescription": "Use your email and password.",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "password": "Password"
+    },
+    "errors": {
+      "invalidCredentials": "Invalid email or password.",
+      "emailTaken": "This email is already in use.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "home": {
+    "greeting": "Hello, {name}",
+    "role": "Your role: {role}"
+  },
+  "validation": {
+    "required": "Required field.",
+    "emailInvalid": "Invalid email.",
+    "nameMin": "Use at least 2 characters.",
+    "nameMax": "Use at most 60 characters.",
+    "passwordMin": "Use at least 8 characters.",
+    "passwordWeak": "Use letters and numbers."
+  }
+}

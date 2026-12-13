@@ -6,6 +6,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-13
+
+### Added
+
+- `e2e/auth.spec.ts` (Playwright): redirect, validação traduzida, erro de senha, login pela tela, home e logout. Testes unitários e ponta a ponta no CI.
+- `scripts/stack.mjs` (`detect`, `install`, `files`, `db`) e `scripts/smoke.mjs` (10 checagens no build). Código em `templates/files/`; as referências explicam e apontam para os modelos.
+- Telas mínimas de auth: `/sign-in` com o formulário, home protegida com dados do `me` pelo tRPC e logout. O proxy deixa de redirecionar para uma página inexistente.
+
+### Fixed
+
+- Templates no estilo do Prettier e `schema.prisma` tratado como do projeto depois do `db`: rodar `files` de novo não acusa conflito.
+
 ## [1.0.1] - 2026-12-13
 
 ### Fixed
@@ -29,6 +41,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - README com instalação no Claude Code, Codex, Antigravity e claude.ai.
 - Validação automática da skill no GitHub Actions.
 
-[Unreleased]: https://github.com/claudiosoaresdev/nextjs-trpc-setup/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/claudiosoaresdev/nextjs-trpc-setup/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/claudiosoaresdev/nextjs-trpc-setup/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/claudiosoaresdev/nextjs-trpc-setup/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/claudiosoaresdev/nextjs-trpc-setup/releases/tag/v1.0.0

@@ -1,177 +1,120 @@
 ---
 name: nextjs-trpc-setup
-description: Instala e configura a stack de app num projeto Next.js (App Router) - TanStack Query, TanStack Table, Zustand, next-themes (tema light por padrão), next-intl, nuqs, tRPC v11, Better Auth (com plugin admin e roles), Prisma 7 (SQLite por padrão), react-hook-form, @hookform/resolvers e zod - mais seed de superadmin, formulários com o Field do shadcn/ui e regras de estrutura de pastas e de chamadas de dados para agentes. Use quando o usuário pedir "configurar Next com tRPC", "setup Next + tRPC + Better Auth + Prisma", "instalar a stack de app no Next", ou rodar /nextjs-trpc-setup. Roda depois da skill nextjs-quality-setup.
+description: Instala e configura a stack de app num projeto Next.js (App Router) - TanStack Query, TanStack Table, Zustand, next-themes (tema light por padrão), next-intl, nuqs, tRPC v11, Better Auth (com plugin admin e roles), Prisma 7 (SQLite por padrão), react-hook-form, @hookform/resolvers e zod - com telas mínimas de sign-in e home protegida, seed de superadmin, regras de estrutura para agentes, scripts que aplicam tudo e um smoke test. Use quando o usuário pedir "configurar Next com tRPC", "setup Next + tRPC + Better Auth + Prisma", "instalar a stack de app no Next", ou rodar /nextjs-trpc-setup. Roda depois da skill nextjs-quality-setup.
 license: MIT
 metadata:
   author: claudiosoaresdev
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # nextjs-trpc-setup
 
-Configura um projeto Next.js 16 com a stack de app abaixo, sem criar páginas de produto. Os blocos de código em `references/` são o estado final validado: copie e adapte ao nome do projeto.
+Configura um projeto Next.js 16 com a stack de app e entrega a base funcionando de ponta a ponta: login pela tela, home protegida que lê dados pelo tRPC, logout. Não cria telas de produto além dessas.
 
 | Área | Libs |
 | --- | --- |
-| Dados do servidor | `@tanstack/react-query`, `@trpc/server`, `@trpc/client`, `@trpc/tanstack-react-query`, `zod` |
+| API e dados | `@trpc/server`, `@trpc/client`, `@trpc/tanstack-react-query`, `@tanstack/react-query`, `zod` |
 | Tabelas | `@tanstack/react-table` |
-| Estado de UI | `zustand` |
-| Estado na URL | `nuqs` |
-| Tema | `next-themes` (padrão `light`) |
-| i18n | `next-intl` (locale por cookie, sem prefixo na URL) |
-| Auth | `better-auth` (e-mail e senha, plugin `admin` com roles `superadmin`, `admin`, `user`) |
+| Estado | `zustand` (UI), `nuqs` (URL) |
+| Tema e i18n | `next-themes` (padrão `light`), `next-intl` (pt-BR e en, locale por cookie) |
+| Auth | `better-auth` (e-mail e senha, plugin admin, roles `superadmin`, `admin`, `user`) |
 | Banco | `prisma@^7`, `@prisma/client@^7`, `@prisma/adapter-better-sqlite3@^7` (SQLite) |
-| Formulários | `react-hook-form`, `@hookform/resolvers`, `zod` |
-| UI base | shadcn/ui (`button`, `input`, `label`, `card`, `dropdown-menu`, `field`, `alert`), usado pelo campo de formulário |
-| Utilitários | `server-only`, `client-only`, `tsx`, `dotenv` |
+| Formulários | `react-hook-form`, `@hookform/resolvers`, `zod`, `Field` do shadcn/ui |
+| Base | shadcn/ui, `clsx`, `tailwind-merge`, `server-only`, `client-only`, `tsx`, `dotenv` |
+
+Os arquivos ficam em `templates/files/` (código real, formatado e testado) e quem grava é o `scripts/stack.mjs`. Não copie código à mão. As explicações de cada parte estão em `references/`.
 
 `<skill>` abaixo é a pasta desta skill (onde está este `SKILL.md`).
 
-## Arquivos desta skill
-
-| Arquivo | Conteúdo |
-| --- | --- |
-| `references/01-prisma-e-better-auth.md` | Prisma 7 + SQLite, Better Auth, rotas de auth, `.env`, seed do superadmin |
-| `references/02-trpc.md` | tRPC v11 com TanStack Query: init, router, client, server, rota |
-| `references/03-providers-tema-i18n-url-estado.md` | Providers, next-themes, next-intl, nuqs, Zustand, layout raiz |
-| `references/04-formularios.md` | react-hook-form + zod + `Field`, erros do Better Auth, paridade das mensagens |
-| `references/05-proxy-e-regras.md` | `src/proxy.ts` e as regras de estrutura para `CLAUDE.md` e `AGENTS.md` |
-| `references/06-armadilhas.md` | Problemas conhecidos e como evitar |
-
-## Princípios
-
-- **Nunca sobrescreva sem perguntar.** Se já existir `prisma/schema.prisma`, `src/lib/auth.ts`, `src/app/layout.tsx`, `next.config.ts`, `components.json` ou `src/components/providers.tsx`, leia, explique a diferença e proponha a mudança antes de editar.
-- **Detecte antes de escrever** (Passo 1).
-- **Use o gerenciador do projeto.** O lockfile decide (`pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, `bun.lock`/`bun.lockb` → bun, senão npm). Os exemplos usam npm.
-- **Versões atuais.** Na dúvida sobre uma API, consulte a documentação (Context7) ou `node_modules/next/dist/docs/`. Next 16 usa `proxy.ts` no lugar de `middleware.ts`.
-- **Não troque o que funciona.** Se o projeto já usa outro ORM, auth ou camada de API, não substitua: ofereça a migração como próximo passo.
-
-## Passo 1 — Detectar o projeto
-
 ```bash
-node -v
-cat package.json
-ls pnpm-lock.yaml yarn.lock bun.lock bun.lockb package-lock.json 2>/dev/null
-git rev-parse --is-inside-work-tree 2>/dev/null || echo "NO_GIT"
-ls prisma/schema.prisma components.json src/lib/auth.ts src/app/layout.tsx next.config.* 2>/dev/null
-grep -E '"(next|react|typescript|vitest|husky|prisma|better-auth|@trpc/server)"' package.json
+ST() { node "<skill>/scripts/stack.mjs" "$@"; }
 ```
 
-- Sem projeto Next: pare e sugira rodar a skill `nextjs-quality-setup` (que cria o projeto) ou `npx create-next-app@latest`.
-- Sem a stack de qualidade (sem `vitest`, `husky` ou scripts `lint`/`typecheck`): avise que a validação fica parcial e sugira `nextjs-quality-setup` antes. Siga se o usuário quiser.
-- Registre gerenciador, versão do Next, se usa `src/` (os caminhos abaixo assumem `src/`), TypeScript e Node.
+## Passo 1 — Detectar
+
+```bash
+ST detect
+```
+
+- `next: null` ou `hasSrc: false`: pare. Sugira a skill `nextjs-quality-setup` (que cria o projeto com `src/`) ou `create-next-app --src-dir`.
+- `qualityInstalled: false`: avise que a verificação fica parcial (sem Vitest, Husky e scripts de qualidade) e sugira rodar `nextjs-quality-setup` antes. Siga se o usuário quiser.
+- `otherOrm` ou `otherAuth` não vazios: o projeto já usa outro ORM ou auth. Não troque sem pedido; ofereça a migração como próximo passo e pare.
+- `existing` lista templates que já existem com outro conteúdo: o passo 4 vai parar neles.
 
 ## Passo 2 — Confirmar escopo (só pergunte se mudar o resultado)
 
-- Instalar tudo (padrão) ou só parte (ex.: sem auth).
-- Banco: SQLite (padrão, `./dev.db`) ou Postgres (troque `provider` e o adapter, ver `references/01-prisma-e-better-auth.md`).
-- Idiomas: `pt-BR` (padrão) e `en`. Pergunte se quer outros.
-- Componentes do shadcn: lista curada (padrão) ou `--all` (ver armadilhas).
+- Banco: SQLite (padrão) ou Postgres (ver `references/01-prisma-e-better-auth.md`; ajuste depois do passo 4).
+- Idiomas além de `pt-BR` e `en`.
+- Telas mínimas de auth (padrão: sim). Sem elas, o proxy redirecionaria tudo para um `/sign-in` inexistente: se o usuário não quiser as telas, remova também `src/proxy.ts`.
 
-## Passo 3 — Instalar dependências
-
-```bash
-npm i @tanstack/react-query @tanstack/react-table zustand next-themes next-intl nuqs \
-  @trpc/server @trpc/client @trpc/tanstack-react-query zod server-only client-only \
-  better-auth @prisma/client@^7 @prisma/adapter-better-sqlite3@^7 \
-  react-hook-form @hookform/resolvers
-npm i -D prisma@^7 tsx dotenv
-```
-
-shadcn/ui (usa o Tailwind v4 do `create-next-app`; o `init` cria `components.json` e `src/lib/utils.ts` e altera `globals.css`):
+## Passo 3 — Instalar
 
 ```bash
-npx shadcn@latest init --defaults --yes
-npx shadcn@latest add button input label card dropdown-menu field alert --yes
+ST install            # --dry-run mostra os comandos
 ```
 
-O `init` atual do shadcn instala o pacote npm `cn` e deixa `src/lib/utils.ts` reexportando `cn` dele, e os componentes importam `from "cn"` direto. Troque pelo `cn` local (clsx + tailwind-merge):
+Instala as dependências com o gerenciador do projeto, roda `shadcn init` e `shadcn add button input label card dropdown-menu field alert`, e **troca o pacote npm `cn`** (que o `shadcn init` atual instala) pelo `cn` local em `src/lib/utils.ts`, ajustando os imports dos componentes.
+
+## Passo 4 — Gravar os arquivos
 
 ```bash
-grep -rl 'from "cn"' src           # confira o que importa o pacote
-npm uninstall cn
-npm i clsx tailwind-merge
+ST files
 ```
 
-Reescreva `src/lib/utils.ts` com a versão de `references/03-providers-tema-i18n-url-estado.md` e troque `from "cn"` por `from "@/lib/utils"` em todos os arquivos listados (macOS: `grep -rl 'from "cn"' src | xargs sed -i '' 's|from "cn"|from "@/lib/utils"|'`; Linux: `sed -i` sem `''`). Depois, `grep -rn 'from "cn"' src` não deve achar nada.
+- Grava os templates de `templates/files/` (Prisma, Better Auth, tRPC, providers, i18n, mensagens, formulário, telas de sign-in e home, proxy, testes).
+- Substitui `src/app/layout.tsx` e remove `src/app/page.tsx` **só se forem os originais do `create-next-app`** (a home passa a ser `src/app/(protected)/page.tsx`).
+- Envolve o `export default` do `next.config` com `withNextIntl`, preservando as opções existentes.
+- Acrescenta os scripts `db:*` e `postinstall` (mantém os que já existem), as linhas de banco no `.gitignore` e `!.env.example` se o `.gitignore` ignora `.env*`.
+- Cria `.env` a partir do `.env.example` com um `BETTER_AUTH_SECRET` novo (nunca sobrescreve um `.env`; nunca mostre o segredo).
+- Acrescenta as regras de estrutura em `CLAUDE.md` e `AGENTS.md` (preservando o que já existe).
+- Ajusta `src/trpc/client.tsx` e `server.tsx` se a versão instalada do tRPC não tiver `routerType` ou `unstable_createHydrateClient`.
+- Limpa os tipos gerados em `.next/types` (de um build anterior, apontariam para a `page.tsx` removida).
 
-Regras de versão:
+**Saída 2:** arquivos existentes com outro conteúdo. Nada foi gravado. Mostre a diferença ao usuário e rode `ST files --force` só com o ok dele. Rodar `files` de novo num projeto já configurado não muda nada.
 
-- **Prisma 7 estável.** Não use a 8 enquanto for RC.
-- **TanStack Table v9** tem API nova. Confirme na documentação antes de escrever tabelas; na dúvida, fixe `@tanstack/react-table@^8`.
-- Não deixe o pacote npm `cn` no projeto. O `cn` vem de `@/lib/utils` (clsx + tailwind-merge), como explicado acima.
-
-Scripts do `package.json` (acrescente sem apagar as chaves existentes):
-
-```json
-{
-  "postinstall": "prisma generate",
-  "db:generate": "prisma generate",
-  "db:migrate": "prisma migrate dev",
-  "db:deploy": "prisma migrate deploy",
-  "db:reset": "prisma migrate reset",
-  "db:seed": "prisma db seed",
-  "db:studio": "prisma studio"
-}
-```
-
-## Passo 4 — Banco e auth
-
-Siga `references/01-prisma-e-better-auth.md` na ordem: `prisma.config.ts`, schema base, `src/lib/prisma.ts`, `src/lib/auth.ts`, models do Better Auth (gerados pelo CLI), migração, `auth-client`, rota `api/auth/[...all]`, `.env.example` e `.env`, `.gitignore` e seed do superadmin.
-
-A ordem importa: o CLI do Better Auth importa `src/lib/auth.ts`, que importa o client gerado pelo Prisma.
-
-## Passo 5 — tRPC
-
-Siga `references/02-trpc.md`: `src/trpc/init.ts` (contexto com a sessão do Better Auth e as procedures `baseProcedure`, `protectedProcedure` e `adminProcedure`), router de exemplo, `query-client`, `client.tsx`, `server.tsx` e a rota `api/trpc/[trpc]`.
-
-## Passo 6 — Providers, tema, i18n, URL e estado
-
-Siga `references/03-providers-tema-i18n-url-estado.md`: `src/components/providers.tsx` (next-themes com `defaultTheme="light"`, TanStack Query, tRPC e `NuqsAdapter`), configuração do next-intl, `next.config.ts`, layout raiz, store do Zustand e `src/lib/utils.ts`.
-
-## Passo 7 — Formulários
-
-Siga `references/04-formularios.md`: schemas zod em `src/lib/validation/` com mensagens como chaves do next-intl, campo reutilizável `TextField` com `Field` e `Controller`, tratamento de erros do Better Auth e teste de paridade das mensagens.
-
-## Passo 8 — Proxy e regras para agentes
-
-Siga `references/05-proxy-e-regras.md`: crie `src/proxy.ts` e grave as regras de estrutura e de dados em `CLAUDE.md` e no fim de `AGENTS.md` (preservando os blocos gerados pelo `next dev`).
-
-## Passo 9 — Validar (não declare pronto sem rodar)
+## Passo 5 — Banco
 
 ```bash
-npm run lint
-npm run format:check
-npm run typecheck
-npm test
-npm run db:seed        # deve rodar duas vezes sem erro
-npm run build
+ST db
 ```
 
-Rode só os scripts que existirem e diga quais faltaram.
+Faz, na ordem que importa: `prisma generate` → CLI do Better Auth gera os models → mescla no `schema.prisma` → `prisma validate` → `migrate dev --name init_auth` (ou `migrate deploy` se já houver migrações) → `prisma generate` → seed duas vezes (tem de ser idempotente).
 
-Smoke test de auth e tRPC, com o servidor na porta de `BETTER_AUTH_URL` (o header `Origin` precisa bater com ela):
+O seed cria `superadmin@example.com` / `Teste123@`, **só para desenvolvimento**: diga ao usuário para trocar antes de produção.
+
+## Passo 6 — Verificar (não declare pronto sem isto)
 
 ```bash
-npm start -- -p 3000 &   # guarde o PID e encerre só esse processo depois
-B=http://localhost:3000; O="Origin: $B"; J="Content-Type: application/json"
-curl -s "$B/api/trpc/health"                                   # {"result":{"data":{"status":"ok"}}}
-curl -s -c cj.txt -X POST "$B/api/auth/sign-in/email" -H "$J" -H "$O" \
-  --data '{"email":"superadmin@example.com","password":"Teste123@"}'   # 200
-curl -s -b cj.txt "$B/api/trpc/me"                             # role superadmin
-curl -s -X POST "$B/api/auth/sign-in/email" -H "$J" -H "$O" \
-  --data '{"email":"superadmin@example.com","password":"x"}'    # INVALID_EMAIL_OR_PASSWORD
-rm -f cj.txt
+npm run format                                          # use o gerenciador do projeto
+node "<skill-de-qualidade>/scripts/quality.mjs" verify --e2e   # se a nextjs-quality-setup estiver instalada
+node "<skill>/scripts/smoke.mjs"                         # depois do build
 ```
 
-Ao encerrar, mate só o PID que você iniciou. Não use `pkill -f next`.
+- Sem a skill de qualidade, rode `lint`, `typecheck`, `test` e `build` que existirem e diga quais faltaram.
+- `--e2e` roda `e2e/auth.spec.ts` no navegador: redirect sem sessão, validação traduzida, erro de senha, login pela tela, home com dados do tRPC e logout.
+- `smoke.mjs` sobe o build numa porta livre e testa: health, `me` sem sessão (401), redirect do proxy, página de sign-in, login, `me` com role, `adminPing`, home com sessão, senha errada e logout. Ele derruba só o processo que iniciou.
 
 ## Armadilhas
 
 Leia `references/06-armadilhas.md` antes de começar e de novo se algo falhar.
 
+## Arquivos desta skill
+
+| Arquivo | Conteúdo |
+| --- | --- |
+| `scripts/stack.mjs` | `detect`, `install`, `files`, `db` |
+| `scripts/smoke.mjs` | Smoke test do build (10 verificações) |
+| `templates/files/` | Todos os arquivos que vão para o projeto |
+| `templates/agent-rules.md` | Regras de estrutura e de dados para `CLAUDE.md` e `AGENTS.md` |
+| `references/01-prisma-e-better-auth.md` | Banco, auth, `.env`, seed, Postgres |
+| `references/02-trpc.md` | Contexto, procedures, client e server, prefetch |
+| `references/03-providers-tema-i18n-url-estado.md` | Providers, tema, next-intl, nuqs, Zustand, TanStack Table |
+| `references/04-formularios.md` | Schemas zod, `TextField`, erros do Better Auth, paridade das mensagens |
+| `references/05-proxy-e-regras.md` | Proxy, layout protegido, telas de auth e regras para agentes |
+| `references/06-armadilhas.md` | Problemas conhecidos |
+
 ## Resumo final ao usuário
 
-Liste os arquivos criados ou alterados, os scripts novos, o resultado de cada validação e o que ficou pendente (CI, primeiro commit e a **troca da senha do seed antes de produção**). Explique as escolhas grandes em uma frase cada: SQLite (zero infraestrutura), Prisma 7 (estável), tema light por padrão, locale por cookie (sem prefixo na URL), `instant = false` no layout (cookie lido no `<html>`), nuqs para estado que deve sobreviver ao refresh e ser compartilhável pela URL, Zustand só para estado de UI.
+Arquivos criados ou alterados, scripts novos, a saída do verify e do smoke, o que ficou pendente (CI, primeiro commit e a **troca da senha do seed antes de produção**) e as escolhas em uma frase cada: SQLite (zero infraestrutura), Prisma 7 (estável), tema light por padrão, locale por cookie (sem prefixo na URL), `instant = false` no layout (cookie lido no `<html>`), nuqs para estado que vai para a URL, Zustand só para UI.
 
 Não commite sem o usuário pedir.

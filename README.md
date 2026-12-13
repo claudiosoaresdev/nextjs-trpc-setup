@@ -10,7 +10,7 @@ Skill para agentes de IA que instala e configura a **stack de app** num projeto 
 
 ## Para que serve
 
-Ligar tRPC, TanStack Query, Better Auth e Prisma no Next 16 tem muitos detalhes que só aparecem na hora: a ordem certa entre o Prisma e o CLI do Better Auth, o client do Better Auth que não lança erro, o loop de redirect entre o proxy e o layout protegido, o layout que quebra o build com `cacheComponents`. Esta skill aplica uma configuração validada, com essas armadilhas já resolvidas, e não cria páginas de produto: você recebe a base pronta para construir.
+Ligar tRPC, TanStack Query, Better Auth e Prisma no Next 16 tem muitos detalhes que só aparecem na hora: a ordem certa entre o Prisma e o CLI do Better Auth, o client do Better Auth que não lança erro, o loop de redirect entre o proxy e o layout protegido, o layout que quebra o build com `cacheComponents`. Esta skill aplica uma configuração validada, com essas armadilhas já resolvidas, e entrega a base funcionando de ponta a ponta: login pela tela, home protegida que lê dados pelo tRPC e logout. Fora isso, não cria páginas de produto.
 
 ## O que instala
 
@@ -49,6 +49,9 @@ src/i18n/{config,request}.ts
 src/messages/{pt-BR,en}.json + messages.test.ts
 src/stores/ui-store.ts
 src/proxy.ts                    # redirect de quem não tem sessão
+src/app/(public)/sign-in/       # tela de login (formulário com react-hook-form + zod)
+src/app/(protected)/            # layout com checagem de sessão, home e logout
+e2e/auth.spec.ts                # teste no navegador do fluxo de auth
 CLAUDE.md / AGENTS.md           # regras de estrutura e de dados para agentes
 .env.example
 ```
@@ -63,12 +66,13 @@ A skill grava em `CLAUDE.md` e `AGENTS.md` as regras que mantêm o projeto organ
 
 ## Como funciona
 
-1. **Detecta** o projeto e confere se a stack de qualidade já está instalada.
-2. **Confirma o escopo:** tudo (padrão) ou parte, SQLite ou Postgres, idiomas.
-3. **Instala** as dependências e o shadcn/ui.
-4. **Banco e auth:** Prisma, Better Auth, models gerados pelo CLI, migração e seed.
-5. **tRPC**, **providers** (tema, i18n, nuqs, TanStack Query), **formulários** e **proxy**.
-6. **Valida:** `lint`, `format:check`, `typecheck`, `test`, seed duas vezes, `build` e um smoke test com `curl` (health, login, `me` e login inválido).
+Os arquivos ficam em `templates/files/` (código real, formatado e testado) e quem aplica é o `scripts/stack.mjs`. O agente não copia código à mão.
+
+1. **`detect`:** confere o projeto, se a stack de qualidade já está instalada e se ele já usa outro ORM ou auth (nesse caso, para).
+2. **`install`:** dependências, shadcn/ui e a troca do pacote `cn` (que o `shadcn init` atual instala) pelo `cn` local.
+3. **`files`:** grava os templates, troca o `layout.tsx` e remove a `page.tsx` só se forem os originais do `create-next-app`, envolve o `next.config` com o next-intl preservando as opções, cria o `.env` com um segredo novo e acrescenta scripts, `.gitignore` e regras para agentes. Arquivo seu com outro conteúdo faz o script parar sem gravar nada. Rodar de novo não muda nada.
+4. **`db`:** `prisma generate`, models do Better Auth pelo CLI, migração e seed duas vezes.
+5. **Verificação:** `verify --e2e` da skill de qualidade (lint, tipos, testes, build e o fluxo de login no navegador) e `smoke.mjs`, que sobe o build numa porta livre e faz 10 checagens de auth, tRPC, proxy e páginas.
 
 ## Quando usar
 
@@ -141,15 +145,20 @@ Depois de instalar, abra uma sessão nova para o agente carregar a skill.
 
 ```
 skills/nextjs-trpc-setup/
-├── SKILL.md                                   # fluxo e ordem dos passos
-└── references/
-    ├── 01-prisma-e-better-auth.md
-    ├── 02-trpc.md
-    ├── 03-providers-tema-i18n-url-estado.md
-    ├── 04-formularios.md
-    ├── 05-proxy-e-regras.md
-    └── 06-armadilhas.md
+├── SKILL.md                     # fluxo e ordem dos passos
+├── scripts/
+│   ├── stack.mjs                # detect, install, files, db
+│   └── smoke.mjs                # smoke test do build
+├── templates/
+│   ├── files/                   # tudo o que vai para o projeto
+│   └── agent-rules.md           # regras para CLAUDE.md e AGENTS.md
+└── references/                  # o porquê de cada parte e as armadilhas
 ```
+
+## Testes
+
+- **Unitários** (`tests/stack.test.mjs`): `detect`, recusa com outro ORM/auth, `files` em projeto de exemplo (troca dos originais do `create-next-app`, `next.config`, `.env` com segredo que não aparece na saída, `.gitignore`, regras sem duplicar, conflitos, `--force`, idempotência).
+- **Ponta a ponta** (`tests/e2e.sh`): `create-next-app` → `nextjs-quality-setup` → `install` → `files` → `db` → `verify --e2e` (login pela tela no Chromium) → `smoke.mjs`. Roda no CI a cada push.
 
 ## Segurança
 

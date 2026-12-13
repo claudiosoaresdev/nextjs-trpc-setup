@@ -10,7 +10,7 @@
     {
       "name": "nextjs-trpc-setup",
       "description": "Skill que instala a stack de app num projeto Next.js: tRPC v11, TanStack Query e Table, Better Auth, Prisma 7 (SQLite), next-intl, nuqs, next-themes, Zustand, react-hook-form e zod.",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "source": "./",
       "category": "development"
     }

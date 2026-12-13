@@ -7,6 +7,12 @@
 - **`--all` traz componentes de chat e IA** (`bubble`, `message`, `trace`, `code-block`, `questionnaire`, `attachment`) e a dependência `shiki`. Só instale se for usar.
 - **TanStack Table v9** tem API nova (`useLegacyTable` / `FlexRender`). Confirme na documentação; na dúvida, fixe a v8.
 
+## Fluxo da skill
+
+- **`files` depois de um build:** os tipos em `.next/types` apontam para a `page.tsx` removida e o `typecheck` falha com "Cannot find module '../../src/app/page.js'". O `files` já apaga `.next/types`; se aparecer, apague e rode o build de novo.
+- **Templates fora do estilo do Prettier** fariam o `files` acusar conflito depois do `npm run format`. Os templates já estão formatados com a mesma config da `nextjs-quality-setup`; se você mudar a config do Prettier do projeto, espere esse aviso.
+- **Logout pela API** (`POST /api/auth/sign-out`) com `Content-Type: application/json` precisa de corpo (`{}`), senão o Better Auth responde 400.
+
 ## Prisma
 
 - `prisma generate` precisa rodar antes do CLI do Better Auth e depois de qualquer mudança no schema. Se `prisma.user` vier `undefined` no seed, o client está sem os models: gere de novo.
