@@ -18,6 +18,8 @@ QS() { node "$quality_dir/skills/nextjs-quality-setup/scripts/quality.mjs" "$@";
 
 npx --yes create-next-app@latest app --ts --eslint --tailwind --app --src-dir --import-alias "@/*" --use-npm --yes >/dev/null
 cd app
+# no CI, sem identidade git, o create-next-app pode não criar o repositório
+[ -d .git ] || { git init -q && git add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm "Initial commit from Create Next App"; }
 
 echo "::group::nextjs-quality-setup"
 QS install
